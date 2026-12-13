@@ -1,0 +1,132 @@
+.cta {
+  margin: 18px 0 0;
+}
+
+.tickets {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+// "Comanda": cartão com picote (linha tracejada + dois recortes) antes do preço.
+.ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  overflow: hidden;
+  background: var(--gf-card);
+  border: 1px solid var(--gf-rule);
+  border-radius: var(--gf-radius);
+  box-shadow: var(--gf-shadow);
+
+  &.mine {
+    border-color: var(--gf-red);
+  }
+
+  h2 {
+    margin: 2px 0 0;
+    font-size: 1.35rem;
+    line-height: 1.15;
+  }
+}
+
+.ticket-body {
+  padding: 18px 16px 16px 20px;
+  min-width: 0;
+}
+
+.ticket-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--gf-red-text);
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gf-red);
+  color: #fff;
+  font-size: 0.72rem;
+}
+
+.ticket-desc {
+  margin: 6px 0 0;
+  line-height: 1.45;
+}
+
+.ticket-address {
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--gf-muted);
+
+  ion-icon {
+    flex: 0 0 auto;
+    margin-top: 2px;
+  }
+}
+
+.ticket.mine .ticket-price::before,
+.ticket.mine .ticket-price::after {
+  border-color: var(--gf-red);
+}
+
+.ticket-price {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-width: 92px;
+  padding: 16px 14px;
+  border-left: 2px dashed var(--gf-rule);
+  text-align: center;
+  position: relative;
+
+  // Recortes do picote, em cima e embaixo.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: -11px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--gf-paper);
+    border: 1px solid var(--gf-rule);
+  }
+
+  &::before {
+    top: -11px;
+  }
+
+  &::after {
+    bottom: -11px;
+  }
+
+  span {
+    font-size: 0.75rem;
+    color: var(--gf-muted);
+  }
+
+  strong {
+    font-family: var(--gf-font-display);
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.ticket-actions {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0 -8px -12px;
+}

@@ -1,39 +1,43 @@
 <ion-content>
-  <div class="auth-page">
-    <header class="brand">
+  <main class="auth">
+    <section class="auth-brand">
       <img src="assets/img/grufoodnbg.webp" alt="GruFood" width="600" height="343" />
-      <h1>Login</h1>
-    </header>
+      <p>Onde comer em Guarulhos? A gente te mostra.</p>
+    </section>
 
-    <form class="form" (ngSubmit)="login()">
-      <ion-item lines="none">
+    <section class="auth-sheet">
+      <form class="auth-form" (ngSubmit)="login()">
+        <h1>Entrar</h1>
         <ion-input
+          class="gf-field"
+          fill="outline"
+          label="E-mail"
+          labelPlacement="stacked"
           type="email"
           name="email"
           autocomplete="email"
-          aria-label="E-mail"
-          placeholder="E-mail"
+          inputmode="email"
           [(ngModel)]="email"
         ></ion-input>
-      </ion-item>
-      <ion-item lines="none">
         <ion-input
+          class="gf-field"
+          fill="outline"
+          label="Senha"
+          labelPlacement="stacked"
           type="password"
           name="password"
           autocomplete="current-password"
-          aria-label="Senha"
-          placeholder="Senha"
           [(ngModel)]="password"
         ></ion-input>
-      </ion-item>
-      <ion-button type="submit" expand="block">Entrar</ion-button>
-    </form>
-
-    <p class="switch">
-      <a routerLink="/signup">Não possui uma conta? <strong class="cta">Clique aqui</strong></a>
-    </p>
-    <p class="tagline">
-      O aplicativo para te ajudar a encontrar o lugar perfeito para sua refeição em Guarulhos!
-    </p>
-  </div>
+        <ion-button type="submit" expand="block" size="large" [disabled]="loading()">
+          @if (loading()) {
+            <ion-spinner name="dots" aria-label="Entrando"></ion-spinner>
+          } @else {
+            Entrar
+          }
+        </ion-button>
+        <p class="auth-switch">Ainda não tem conta? <a routerLink="/cadastro">Criar conta</a></p>
+      </form>
+    </section>
+  </main>
 </ion-content>

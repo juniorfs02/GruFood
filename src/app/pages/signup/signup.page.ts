@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonInput, IonItem } from '@ionic/angular';
+import { IonButton, IonContent, IonInput, IonSpinner } from '@ionic/angular';
 import { AuthService } from '../../core/auth.service';
 import { ToastService } from '../../core/toast.service';
 
@@ -9,9 +9,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-signup',
-  imports: [FormsModule, RouterLink, IonContent, IonItem, IonInput, IonButton],
+  imports: [FormsModule, RouterLink, IonContent, IonInput, IonButton, IonSpinner],
   templateUrl: './signup.page.html',
-  styleUrls: ['../login/login.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SignupPage {
@@ -22,6 +21,7 @@ export class SignupPage {
   name = '';
   email = '';
   password = '';
+  readonly loading = signal(false);
 
   async signup(): Promise<void> {
     const name = this.name.trim();
@@ -39,23 +39,28 @@ export class SignupPage {
       return;
     }
 
-    let uid: string;
+    this.loading.set(true);
     try {
-      const credential = await this.auth.signup(email, this.password);
-      uid = credential.user.uid;
-      this.password = '';
-    } catch (err) {
-      this.toast.error(err instanceof Error ? err.message : 'Não foi possível criar a conta.');
-      return;
-    }
+      let uid: string;
+      try {
+        const credential = await this.auth.signup(email, this.password);
+        uid = credential.user.uid;
+        this.password = '';
+      } catch (err) {
+        this.toast.error(err instanceof Error ? err.message : 'Não foi possível criar a conta.');
+        return;
+      }
 
-    try {
-      // A senha fica só no Firebase Auth; no Firestore vão apenas dados de perfil.
-      await this.auth.saveProfile({ uid, name, email });
-      this.toast.success('Conta cadastrada! Agora é só entrar.');
-      await this.router.navigateByUrl('/');
-    } catch {
-      this.toast.error('Não foi possível salvar seus dados. Tente novamente.');
+      try {
+        // A senha fica só no Firebase Auth; no Firestore vão apenas dados de perfil.
+        await this.auth.saveProfile({ uid, name, email });
+        this.toast.success(`Bem-vindo, ${name.split(' ')[0]}!`);
+        await this.router.navigateByUrl('/app');
+      } catch {
+        this.toast.error('Não foi possível salvar seus dados. Tente novamente.');
+      }
+    } finally {
+      this.loading.set(false);
     }
   }
 }

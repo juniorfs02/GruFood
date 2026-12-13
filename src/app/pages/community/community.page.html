@@ -1,0 +1,84 @@
+<ion-content>
+  <div class="page">
+    <header class="page-head">
+      <h1>Da comunidade</h1>
+      <p class="lede">Lugares indicados por quem usa o GruFood, com o preço médio por pessoa.</p>
+      <ion-button class="cta" routerLink="/app/comunidade/novo">
+        <ion-icon slot="start" name="add"></ion-icon>
+        Indicar um lugar
+      </ion-button>
+    </header>
+
+    @if (list()) {
+      <div class="tickets">
+        @for (item of sorted(); track item.id) {
+          <article class="ticket" [class.mine]="isOwner(item)">
+            <div class="ticket-body">
+              <p class="ticket-kicker">
+                {{ item.type }}
+                @if (isOwner(item)) {
+                  <span class="badge">sua indicação</span>
+                }
+              </p>
+              <h2>{{ item.title }}</h2>
+              @if (item.subTitle) {
+                <p class="ticket-desc">{{ item.subTitle }}</p>
+              }
+              @if (item.address) {
+                <p class="ticket-address">
+                  <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+                  {{ item.address }}
+                </p>
+              }
+              @if (isOwner(item)) {
+                <div class="ticket-actions">
+                  <ion-button
+                    fill="clear"
+                    size="small"
+                    [routerLink]="['/app/comunidade', item.id, 'editar']"
+                  >
+                    <ion-icon slot="start" name="create-outline"></ion-icon>
+                    Editar
+                  </ion-button>
+                  <ion-button
+                    fill="clear"
+                    size="small"
+                    color="danger"
+                    (click)="confirmRemove(item)"
+                  >
+                    <ion-icon slot="start" name="trash-outline"></ion-icon>
+                    Excluir
+                  </ion-button>
+                </div>
+              }
+            </div>
+            <div class="ticket-price">
+              <span>média</span>
+              <strong>R$&nbsp;{{ formatPrice(item.amount) }}</strong>
+            </div>
+          </article>
+        } @empty {
+          <div class="state">
+            <strong>Nenhuma indicação ainda.</strong>
+            Conhece um lugar bom em Guarulhos? Seja a primeira pessoa a indicar.
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="tickets" aria-hidden="true">
+        @for (i of skeletons; track i) {
+          <div class="ticket">
+            <div class="ticket-body">
+              <ion-skeleton-text [animated]="true" style="width: 30%"></ion-skeleton-text>
+              <ion-skeleton-text
+                [animated]="true"
+                style="width: 70%; height: 22px"
+              ></ion-skeleton-text>
+              <ion-skeleton-text [animated]="true" style="width: 90%"></ion-skeleton-text>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</ion-content>

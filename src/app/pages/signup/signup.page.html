@@ -1,50 +1,55 @@
 <ion-content>
-  <div class="auth-page">
-    <header class="brand">
+  <main class="auth">
+    <section class="auth-brand">
       <img src="assets/img/grufoodnbg.webp" alt="GruFood" width="600" height="343" />
-      <h1>Cadastro</h1>
-    </header>
+      <p>Descubra e indique os melhores lugares para comer em Guarulhos.</p>
+    </section>
 
-    <form class="form" (ngSubmit)="signup()">
-      <ion-item lines="none">
+    <section class="auth-sheet">
+      <form class="auth-form" (ngSubmit)="signup()">
+        <h1>Criar conta</h1>
         <ion-input
+          class="gf-field"
+          fill="outline"
+          label="Nome"
+          labelPlacement="stacked"
           type="text"
           name="name"
           autocomplete="name"
           maxlength="80"
-          aria-label="Nome"
-          placeholder="Nome"
           [(ngModel)]="name"
         ></ion-input>
-      </ion-item>
-      <ion-item lines="none">
         <ion-input
+          class="gf-field"
+          fill="outline"
+          label="E-mail"
+          labelPlacement="stacked"
           type="email"
           name="email"
           autocomplete="email"
-          aria-label="E-mail"
-          placeholder="E-mail"
+          inputmode="email"
           [(ngModel)]="email"
         ></ion-input>
-      </ion-item>
-      <ion-item lines="none">
         <ion-input
+          class="gf-field"
+          fill="outline"
+          label="Senha"
+          labelPlacement="stacked"
+          helperText="Mínimo de 8 caracteres"
           type="password"
           name="password"
           autocomplete="new-password"
-          aria-label="Senha"
-          placeholder="Senha (mínimo 8 caracteres)"
           [(ngModel)]="password"
         ></ion-input>
-      </ion-item>
-      <ion-button type="submit" expand="block">Cadastrar</ion-button>
-    </form>
-
-    <p class="switch">
-      <a routerLink="/">Já é cadastrado? <strong class="cta">Clique aqui</strong></a>
-    </p>
-    <p class="tagline">
-      O aplicativo para te ajudar a encontrar o lugar perfeito para sua refeição em Guarulhos!
-    </p>
-  </div>
+        <ion-button type="submit" expand="block" size="large" [disabled]="loading()">
+          @if (loading()) {
+            <ion-spinner name="dots" aria-label="Criando conta"></ion-spinner>
+          } @else {
+            Criar conta
+          }
+        </ion-button>
+        <p class="auth-switch">Já tem conta? <a routerLink="/">Entrar</a></p>
+      </form>
+    </section>
+  </main>
 </ion-content>

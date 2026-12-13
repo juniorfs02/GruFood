@@ -1,0 +1,51 @@
+<ion-content>
+  <div class="page">
+    <header class="hero">
+      <img src="assets/img/grufoodnbg.webp" alt="GruFood" width="600" height="343" />
+      <p>O cardápio de Guarulhos: onde comer, do centro aos Pimentas.</p>
+    </header>
+
+    <section aria-labelledby="como-funciona">
+      <h2 id="como-funciona">Como funciona</h2>
+      <ol class="steps">
+        <li>
+          <strong>Explore a cidade.</strong> A aba <em>Explorar</em> reúne os restaurantes e
+          lanchonetes de Guarulhos mapeados no OpenStreetMap, separados por tipo de comida.
+        </li>
+        <li>
+          <strong>Busque e filtre.</strong> Procure por nome, comida ou rua, e toque em um lugar
+          para abrir no mapa.
+        </li>
+        <li>
+          <strong>Indique os seus.</strong> Na aba <em>Comunidade</em> estão os lugares indicados
+          por quem usa o app, com o preço médio. Toque em <em>Indicar um lugar</em> para adicionar.
+        </li>
+        <li>
+          <strong>Cuide das suas indicações.</strong> Só quem indicou um lugar pode editar ou
+          excluir.
+        </li>
+      </ol>
+    </section>
+
+    <section class="account" aria-labelledby="sua-conta">
+      <h2 id="sua-conta">Sua conta</h2>
+      <p>
+        Conectado como <strong>{{ email() }}</strong>
+      </p>
+      <ion-button fill="outline" color="dark" (click)="logout()">
+        <ion-icon slot="start" name="log-out-outline"></ion-icon>
+        Sair
+      </ion-button>
+    </section>
+
+    <footer class="fine-print">
+      <p>Desenvolvido por <strong>Elivan Ferreira</strong>. O GruFood não é um app de delivery.</p>
+      <p>
+        Dados de lugares ©
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+          >colaboradores do OpenStreetMap</a
+        >, licença ODbL.
+      </p>
+    </footer>
+  </div>
+</ion-content>

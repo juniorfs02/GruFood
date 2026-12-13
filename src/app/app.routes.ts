@@ -1,34 +1,50 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/auth.guard';
+import { authGuard, guestGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   {
     path: '',
+    canActivate: [guestGuard],
     loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage),
   },
   {
-    path: 'signup',
+    path: 'cadastro',
+    canActivate: [guestGuard],
     loadComponent: () => import('./pages/signup/signup.page').then((m) => m.SignupPage),
   },
   {
-    path: 'home',
+    path: 'app',
     canActivate: [authGuard],
-    loadComponent: () => import('./pages/home/home.page').then((m) => m.HomePage),
+    loadComponent: () => import('./pages/tabs/tabs.page').then((m) => m.TabsPage),
+    children: [
+      {
+        path: 'explorar',
+        loadComponent: () => import('./pages/explore/explore.page').then((m) => m.ExplorePage),
+      },
+      {
+        path: 'comunidade',
+        loadComponent: () =>
+          import('./pages/community/community.page').then((m) => m.CommunityPage),
+      },
+      {
+        path: 'sobre',
+        loadComponent: () => import('./pages/about/about.page').then((m) => m.AboutPage),
+      },
+      { path: '', redirectTo: 'explorar', pathMatch: 'full' },
+    ],
+  },
+  // Formulário fora das abas: tela cheia, com botão de voltar.
+  {
+    path: 'app/comunidade/novo',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/community-form/community-form.page').then((m) => m.CommunityFormPage),
   },
   {
-    path: 'store',
+    path: 'app/comunidade/:id/editar',
     canActivate: [authGuard],
-    loadComponent: () => import('./pages/store/store.page').then((m) => m.StorePage),
-  },
-  {
-    path: 'edit-store/:id',
-    canActivate: [authGuard],
-    loadComponent: () => import('./pages/edit-store/edit-store.page').then((m) => m.EditStorePage),
-  },
-  {
-    path: 'sobre',
-    canActivate: [authGuard],
-    loadComponent: () => import('./pages/sobre/sobre.page').then((m) => m.SobrePage),
+    loadComponent: () =>
+      import('./pages/community-form/community-form.page').then((m) => m.CommunityFormPage),
   },
   { path: '**', redirectTo: '' },
 ];

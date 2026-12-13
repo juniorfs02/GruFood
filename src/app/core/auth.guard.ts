@@ -13,3 +13,11 @@ export const authGuard: CanActivateFn = async () => {
   const user = await auth.currentUser();
   return user ? true : router.parseUrl('/');
 };
+
+/** Login e cadastro: quem já está logado vai direto para o app. */
+export const guestGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const user = await auth.currentUser();
+  return user ? router.parseUrl('/app') : true;
+};

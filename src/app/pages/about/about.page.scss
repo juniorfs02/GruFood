@@ -1,0 +1,72 @@
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 32px 24px;
+  border-radius: 20px;
+  background: var(--gf-red);
+  color: #fff;
+  text-align: center;
+
+  img {
+    width: min(64%, 260px);
+    height: auto;
+  }
+
+  p {
+    margin: 0;
+    max-width: 22ch;
+    font-family: var(--gf-font-display);
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+}
+
+h2 {
+  margin: 36px 0 12px;
+  font-size: 1.5rem;
+}
+
+.steps {
+  counter-reset: step;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    counter-increment: step;
+    position: relative;
+    padding: 14px 0 14px 50px;
+    line-height: 1.5;
+    border-bottom: 1px solid var(--gf-rule);
+
+    &::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--gf-ink);
+      color: var(--gf-paper);
+      font-family: var(--gf-font-display);
+      font-weight: 800;
+    }
+  }
+}
+
+.account {
+  p {
+    margin: 0 0 12px;
+    color: var(--gf-muted);
+    word-break: break-all;
+  }
+
+  strong {
+    color: var(--gf-ink);
+  }
+}

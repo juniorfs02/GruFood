@@ -1,0 +1,112 @@
+<ion-content>
+  <div class="page">
+    <header class="page-head">
+      <h1>Onde comer em Guarulhos<span class="q">?</span></h1>
+      <p class="lede">
+        @if (places(); as list) {
+          {{ list.length }} restaurantes e lanchonetes da cidade, mapeados pela comunidade do
+          OpenStreetMap.
+        } @else {
+          Restaurantes e lanchonetes da cidade, mapeados pela comunidade do OpenStreetMap.
+        }
+      </p>
+    </header>
+
+    <ion-searchbar
+      class="gf-search"
+      placeholder="Buscar por nome, comida ou rua"
+      aria-label="Buscar lugares"
+      [value]="query()"
+      [debounce]="150"
+      (ionInput)="onSearch($event)"
+    ></ion-searchbar>
+
+    @if (places()) {
+      <div class="chips filters" role="group" aria-label="Filtrar por tipo de comida">
+        @for (option of filters(); track option.label) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="filter() === option.label"
+            (click)="toggleFilter(option.label)"
+          >
+            {{ option.label }} <small>{{ option.count }}</small>
+          </button>
+        }
+      </div>
+    }
+
+    <p class="sr-only" aria-live="polite">{{ resultCount() }} lugares encontrados</p>
+
+    @if (failed()) {
+      <div class="state">
+        <strong>Não deu para carregar os lugares.</strong>
+        Confira sua conexão e tente de novo.
+        <div>
+          <ion-button fill="clear" (click)="load()">
+            <ion-icon slot="start" name="refresh-outline"></ion-icon>
+            Tentar de novo
+          </ion-button>
+        </div>
+      </div>
+    } @else if (!places()) {
+      <ul class="menu" aria-hidden="true">
+        @for (i of skeletonRows; track i) {
+          <li class="menu-row">
+            <ion-skeleton-text
+              [animated]="true"
+              style="width: 55%; height: 18px"
+            ></ion-skeleton-text>
+            <ion-skeleton-text [animated]="true" style="width: 35%"></ion-skeleton-text>
+          </li>
+        }
+      </ul>
+    } @else {
+      @for (section of sections(); track section.title) {
+        <section class="menu-section">
+          @if (section.title) {
+            <h2>
+              {{ section.title }} <span class="count">{{ section.places.length }}</span>
+            </h2>
+          }
+          <ul class="menu">
+            @for (place of section.places; track place.id) {
+              <li>
+                <a class="menu-row" [href]="mapsUrl(place)" target="_blank" rel="noopener">
+                  <span class="menu-line">
+                    <span class="menu-name">{{ place.name }}</span>
+                    @if (tag(place, section.title); as tagText) {
+                      <span class="leader" aria-hidden="true"></span>
+                      <span class="menu-tag">{{ tagText }}</span>
+                    }
+                  </span>
+                  <span class="menu-sub">
+                    {{ place.address ?? 'Endereço não informado' }}
+                    <span class="menu-map">
+                      Ver no mapa <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      } @empty {
+        <div class="state">
+          <strong>Nada por aqui.</strong>
+          Nenhum lugar combina com “{{ query() }}”.
+          <div><ion-button fill="clear" (click)="clear()">Limpar busca</ion-button></div>
+        </div>
+      }
+    }
+
+    <p class="fine-print">
+      Dados ©
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+        >colaboradores do OpenStreetMap</a
+      >. Faltou algum lugar?
+      <a href="https://www.openstreetmap.org" target="_blank" rel="noopener">Adicione no mapa</a>
+      e ele aparece aqui na próxima atualização.
+    </p>
+  </div>
+</ion-content>

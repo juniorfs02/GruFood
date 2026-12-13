@@ -10,55 +10,58 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import {
+  IonBackButton,
   IonButton,
+  IonButtons,
   IonContent,
-  IonIcon,
+  IonHeader,
   IonInput,
-  IonSelect,
-  IonSelectOption,
   IonSpinner,
+  IonTextarea,
+  IonTitle,
+  IonToolbar,
 } from '@ionic/angular';
-import { addIcons } from 'ionicons';
-import { arrowBackOutline } from 'ionicons/icons';
 import { take } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
-import { ToastService } from '../../core/toast.service';
 import {
   RESTAURANT_TYPES,
   RestaurantService,
   type RestaurantInput,
   type RestaurantType,
 } from '../../core/restaurant.service';
+import { ToastService } from '../../core/toast.service';
 
 @Component({
-  selector: 'app-edit-store',
+  selector: 'app-community-form',
   imports: [
     FormsModule,
-    RouterLink,
+    IonHeader,
+    IonToolbar,
+    IonButtons,
+    IonBackButton,
+    IonTitle,
     IonContent,
-    IonIcon,
-    IonSelect,
-    IonSelectOption,
     IonInput,
+    IonTextarea,
     IonButton,
     IonSpinner,
   ],
-  templateUrl: './edit-store.page.html',
-  styleUrls: ['./edit-store.page.scss'],
+  templateUrl: './community-form.page.html',
+  styleUrls: ['./community-form.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class EditStorePage implements OnInit {
+export class CommunityFormPage implements OnInit {
   private readonly restaurants = inject(RestaurantService);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** Vem da rota `edit-store/:id`; "add" significa cadastro novo. */
-  readonly id = input.required<string>();
-  readonly isEdit = computed(() => this.id() !== 'add');
+  /** Vem da rota `app/comunidade/:id/editar`; sem ele, é uma indicação nova. */
+  readonly id = input<string>();
+  readonly isEdit = computed(() => !!this.id());
 
   readonly types = RESTAURANT_TYPES;
   readonly type = signal<RestaurantType | ''>('');
@@ -68,19 +71,18 @@ export class EditStorePage implements OnInit {
   readonly amount = signal<string | number | null>(null);
   readonly loading = signal(false);
 
-  constructor() {
-    addIcons({ arrowBackOutline });
-  }
-
   ngOnInit(): void {
-    if (!this.isEdit()) {
+    const id = this.id();
+    if (!id) {
       return;
     }
     this.restaurants
-      .get(this.id())
+      .get(id)
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe((restaurant) => {
         if (!restaurant) {
+          this.toast.error('Essa indicação não existe mais.');
+          this.router.navigateByUrl('/app/comunidade');
           return;
         }
         this.type.set(restaurant.type);
@@ -91,7 +93,7 @@ export class EditStorePage implements OnInit {
       });
   }
 
-  /** Valida e normaliza o formulário; devolve null (e avisa o usuário) se algo estiver errado. */
+  /** Valida e normaliza o formulário; devolve null (e avisa) se algo estiver errado. */
   private buildData(): RestaurantInput | null {
     const type = this.type();
     const title = this.title().trim();
@@ -101,11 +103,11 @@ export class EditStorePage implements OnInit {
     const amount = Number(rawAmount);
 
     if (!type || !RESTAURANT_TYPES.includes(type)) {
-      this.toast.error('Selecione o tipo do restaurante.');
+      this.toast.error('Escolha o tipo do lugar.');
       return null;
     }
     if (!title || title.length > 100) {
-      this.toast.error('Informe um título com até 100 caracteres.');
+      this.toast.error('Informe o nome do lugar (até 100 caracteres).');
       return null;
     }
     if (subTitle.length > 300 || address.length > 200) {
@@ -119,7 +121,7 @@ export class EditStorePage implements OnInit {
       amount < 0 ||
       amount > 10000
     ) {
-      this.toast.error('Informe um preço médio entre 0 e 10000.');
+      this.toast.error('Informe um preço médio entre R$ 0 e R$ 10.000.');
       return null;
     }
     return { type, title, subTitle, address, amount };
@@ -132,8 +134,10 @@ export class EditStorePage implements OnInit {
     }
     this.loading.set(true);
     try {
-      if (this.isEdit()) {
-        await this.restaurants.update(this.id(), data);
+      const id = this.id();
+      if (id) {
+        await this.restaurants.update(id, data);
+        this.toast.success('Indicação atualizada.');
       } else {
         const user = await this.auth.currentUser();
         if (!user) {
@@ -141,13 +145,14 @@ export class EditStorePage implements OnInit {
           return;
         }
         await this.restaurants.add(data, user.uid);
+        this.toast.success('Obrigado pela indicação!');
       }
-      await this.router.navigateByUrl('/store');
+      await this.router.navigateByUrl('/app/comunidade');
     } catch {
       this.toast.error(
         this.isEdit()
-          ? 'Você não tem permissão para editar este restaurante.'
-          : 'Não foi possível salvar o restaurante.',
+          ? 'Você não tem permissão para editar esta indicação.'
+          : 'Não foi possível salvar a indicação.',
       );
     } finally {
       this.loading.set(false);

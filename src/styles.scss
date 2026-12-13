@@ -1,57 +1,245 @@
-// Estilos globais do GruFood.
+// Estilos globais do GruFood. Tokens de cor e fonte em src/theme/variables.scss.
 
-// Carrossel horizontal com rolagem que "encaixa" em cada item.
-// Substitui o <ion-slides>, que foi removido do Ionic.
-.carousel {
+// ---------- Base ----------
+body {
+  font-feature-settings: 'ss01', 'tnum' 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--gf-font-display);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+a {
+  color: var(--gf-red-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gf-red-text);
+  outline-offset: 2px;
+}
+
+// ---------- Página ----------
+.page {
+  max-width: var(--gf-page-width);
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+.page-head {
+  padding: 8px 0 20px;
+
+  h1 {
+    font-size: clamp(2.1rem, 8vw, 3.2rem);
+    margin: 0;
+  }
+}
+
+.lede {
+  margin: 10px 0 0;
+  color: var(--gf-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 46ch;
+}
+
+// O "?" do logo, reaproveitado como marca gráfica nos títulos.
+.q {
+  color: var(--gf-red-text);
+}
+
+// ---------- Chips (filtros e seleção de tipo) ----------
+.chips {
   display: flex;
-  gap: var(--carousel-gap, 0px);
+  gap: 8px;
   overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--carousel-padding, 0px);
-  padding-inline: var(--carousel-padding, 0px);
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  padding: 2px 20px 4px;
+  margin: 0 -20px;
 
   &::-webkit-scrollbar {
     display: none;
   }
-
-  > * {
-    flex: 0 0 var(--carousel-item-width, 100%);
-    scroll-snap-align: var(--carousel-snap, start);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
 }
 
-.carousel-pager {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 0;
+.chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--gf-rule);
+  background: var(--gf-card);
+  color: var(--gf-ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 
-  span {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--ion-color-medium);
-    opacity: 0.4;
-    transition: opacity 0.2s;
+  small {
+    font-weight: 500;
+    color: var(--gf-muted);
+    font-variant-numeric: tabular-nums;
+  }
 
-    &.active {
-      opacity: 1;
-      background: var(--ion-color-primary);
+  &[aria-pressed='true'] {
+    background: var(--gf-ink);
+    border-color: var(--gf-ink);
+    color: var(--gf-paper);
+
+    small {
+      color: inherit;
+      opacity: 0.7;
     }
   }
 }
 
-// Títulos com a fonte de destaque da marca.
-h1,
-h2,
-h3 {
-  font-family: var(--grufood-font-display);
+// ---------- Estados (vazio, erro) ----------
+.state {
+  padding: 32px 8px;
+  text-align: center;
+  color: var(--gf-muted);
+  line-height: 1.5;
+
+  strong {
+    display: block;
+    color: var(--gf-ink);
+    font-family: var(--gf-font-display);
+    font-size: 1.25rem;
+    margin-bottom: 4px;
+  }
+}
+
+.fine-print {
+  margin-top: 32px;
+  font-size: 0.8rem;
+  color: var(--gf-muted);
+  line-height: 1.5;
+
+  a {
+    color: inherit;
+  }
+}
+
+// ---------- Login e cadastro ----------
+.auth {
+  min-height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.auth-brand {
+  background: var(--gf-red);
+  color: #fff;
+  padding: calc(40px + env(safe-area-inset-top)) 24px 56px;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+
+  img {
+    width: min(58%, 260px);
+    height: auto;
+  }
+
+  p {
+    margin: 0;
+    font-family: var(--gf-font-display);
+    font-size: clamp(1.35rem, 5.5vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.15;
+    max-width: 18ch;
+  }
+}
+
+.auth-sheet {
+  background: var(--gf-paper);
+  margin-top: -24px;
+  border-radius: 24px 24px 0 0;
+  padding: 28px 24px 40px;
+  position: relative;
+
+  h1 {
+    font-size: 1.9rem;
+    margin: 0 0 20px;
+  }
+}
+
+.auth-form {
+  display: grid;
+  gap: 14px;
+  max-width: 420px;
+  margin: 0 auto;
+
+  ion-button {
+    margin: 6px 0 0;
+  }
+}
+
+.auth-switch {
+  margin: 20px 0 0;
+  text-align: center;
+  color: var(--gf-muted);
+
+  a {
+    font-weight: 700;
+  }
+}
+
+@media (min-width: 900px) {
+  .auth {
+    grid-template-rows: none;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .auth-brand {
+    align-content: center;
+    padding: 48px;
+  }
+
+  .auth-sheet {
+    margin: 0;
+    border-radius: 0;
+    display: grid;
+    align-content: center;
+  }
+}
+
+// ---------- Campos (Ionic) ----------
+ion-input.gf-field,
+ion-textarea.gf-field {
+  --background: var(--gf-card);
+  --border-color: var(--gf-rule);
+  --border-radius: 12px;
+  --highlight-color-focused: var(--gf-red-text);
+  font-size: 1rem;
+}
+
+ion-searchbar.gf-search {
+  --background: var(--gf-card);
+  --border-radius: 12px;
+  --box-shadow: none;
+  --icon-color: var(--gf-muted);
+  --placeholder-color: var(--gf-muted);
+  --placeholder-opacity: 1;
+  padding: 0;
+  border: 1px solid var(--gf-rule);
+  border-radius: 12px;
+}
+
+ion-button {
+  --border-radius: 12px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
+  text-transform: none;
 }

@@ -1,10 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, UrlTree, type ActivatedRouteSnapshot, type RouterStateSnapshot } from '@angular/router';
-import { authGuard } from './auth.guard';
+import {
+  provideRouter,
+  Router,
+  UrlTree,
+  type ActivatedRouteSnapshot,
+  type RouterStateSnapshot,
+} from '@angular/router';
+import { authGuard, guestGuard } from './auth.guard';
 import { AuthService } from './auth.service';
 
 describe('authGuard', () => {
-  function runGuard(user: unknown) {
+  function runGuard(user: unknown, guard = authGuard) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -12,7 +18,7 @@ describe('authGuard', () => {
       ],
     });
     return TestBed.runInInjectionContext(() =>
-      authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+      guard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
     ) as Promise<boolean | UrlTree>;
   }
 
@@ -25,5 +31,15 @@ describe('authGuard', () => {
     const router = TestBed.inject(Router);
     expect(result).toBeInstanceOf(UrlTree);
     expect(router.serializeUrl(result as UrlTree)).toBe('/');
+  });
+
+  it('manda quem já está logado do login direto para o app', async () => {
+    const result = await runGuard({ uid: '123' }, guestGuard);
+    const router = TestBed.inject(Router);
+    expect(router.serializeUrl(result as UrlTree)).toBe('/app');
+  });
+
+  it('deixa visitante ver o login', async () => {
+    expect(await runGuard(null, guestGuard)).toBe(true);
   });
 });

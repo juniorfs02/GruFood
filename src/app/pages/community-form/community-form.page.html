@@ -1,0 +1,87 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/app/comunidade" text="Voltar"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isEdit() ? 'Editar indicação' : 'Indicar um lugar' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <form class="page form" (ngSubmit)="save()">
+    <fieldset class="field-group">
+      <legend>Tipo de lugar</legend>
+      <div class="chips type-chips">
+        @for (option of types; track option) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="type() === option"
+            (click)="type.set(option)"
+          >
+            {{ option === 'Fast Food' ? 'Fast-food' : option }}
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    <ion-input
+      class="gf-field"
+      fill="outline"
+      label="Nome do lugar"
+      labelPlacement="stacked"
+      name="title"
+      maxlength="100"
+      [(ngModel)]="title"
+    ></ion-input>
+
+    <ion-textarea
+      class="gf-field"
+      fill="outline"
+      label="Por que você indica?"
+      labelPlacement="stacked"
+      placeholder="O prato que vale a visita, o clima, o atendimento…"
+      name="subTitle"
+      maxlength="300"
+      [counter]="true"
+      [autoGrow]="true"
+      [rows]="3"
+      [(ngModel)]="subTitle"
+    ></ion-textarea>
+
+    <ion-input
+      class="gf-field"
+      fill="outline"
+      label="Endereço"
+      labelPlacement="stacked"
+      placeholder="Rua, número e bairro"
+      name="address"
+      maxlength="200"
+      autocomplete="street-address"
+      [(ngModel)]="address"
+    ></ion-input>
+
+    <ion-input
+      class="gf-field"
+      fill="outline"
+      label="Preço médio por pessoa"
+      labelPlacement="stacked"
+      type="number"
+      inputmode="numeric"
+      min="0"
+      max="10000"
+      name="amount"
+      [(ngModel)]="amount"
+    >
+      <span slot="start" class="prefix">R$</span>
+    </ion-input>
+
+    <ion-button type="submit" expand="block" size="large" [disabled]="loading()">
+      @if (loading()) {
+        <ion-spinner name="dots" aria-label="Salvando"></ion-spinner>
+      } @else {
+        {{ isEdit() ? 'Salvar alterações' : 'Publicar indicação' }}
+      }
+    </ion-button>
+  </form>
+</ion-content>

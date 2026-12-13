@@ -1,0 +1,39 @@
+ion-toolbar {
+  --background: var(--gf-paper);
+}
+
+ion-title {
+  font-family: var(--gf-font-display);
+  font-weight: 750;
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+  max-width: 560px;
+}
+
+.field-group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+
+  legend {
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+}
+
+.type-chips {
+  flex-wrap: wrap;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+}
+
+.prefix {
+  margin-right: 6px;
+  font-weight: 700;
+  color: var(--gf-muted);
+}
