@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { FireserviceService } from '../fireservice.service';
 
 @Component({
   selector: 'app-home',
@@ -91,6 +93,15 @@ export class HomePage {
       }
     }
   }
-  constructor() {}
+  constructor(
+    private fireService: FireserviceService,
+    private router: Router
+  ) {}
+
+  logout() {
+    this.fireService.logout().then(() => {
+      this.router.navigateByUrl('');
+    });
+  }
 
 }

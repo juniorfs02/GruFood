@@ -21,11 +21,19 @@ export class LoginPage implements OnInit {
 
 
   login(){
-    this.fireService.loginWithEmail({email:this.email,password:this.password}).then(res=>{
-      console.log(res);
-      if(res.user.uid){
+    const email = (this.email || '').trim();
+    if(!email || !this.password){
+      alert('Informe e-mail e senha.');
+      return;
+    }
+    this.fireService.loginWithEmail({email,password:this.password}).then(res=>{
+      if(res.user && res.user.uid){
+        this.password = '';
         this.router.navigateByUrl('home');
       }
+    },()=>{
+      // Mensagem genérica de propósito: não revela se o e-mail existe.
+      alert('E-mail ou senha inválidos.');
     })
   }
 

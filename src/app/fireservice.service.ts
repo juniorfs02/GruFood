@@ -20,8 +20,22 @@ export class FireserviceService {
     return this.auth.createUserWithEmailAndPassword(data.email, data.password);
   }
 
-  saveDetails(data) {
-    return this.firestore.collection("users").doc(data.uid).set(data);
+  logout() {
+    return this.auth.signOut();
+  }
+
+  async getCurrentUid(): Promise<string | null> {
+    const user = await this.auth.currentUser;
+    return user ? user.uid : null;
+  }
+
+  // Nunca grave a senha aqui: quem guarda a senha é o Firebase Auth.
+  saveDetails(data: { uid: string; name: string; email: string }) {
+    return this.firestore.collection("users").doc(data.uid).set({
+      uid: data.uid,
+      name: data.name,
+      email: data.email,
+    });
   }
 
   getDetails(data) {

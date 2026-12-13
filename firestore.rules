@@ -1,0 +1,52 @@
+rules_version = '2';
+
+// Regras de segurança do GruFood.
+// Publique com:  firebase deploy --only firestore:rules
+// (ou cole este conteúdo em Firebase Console > Firestore > Regras).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validStore(d) {
+      return d.keys().hasOnly(['type', 'title', 'subTitle', 'address', 'amount', 'ownerId'])
+        && d.type in ['Fast Food', 'Restaurante', 'Pizzaria', 'Outro']
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 100
+        && (!('subTitle' in d) || (d.subTitle is string && d.subTitle.size() <= 300))
+        && (!('address' in d) || (d.address is string && d.address.size() <= 200))
+        && d.amount is number && d.amount >= 0 && d.amount <= 10000;
+    }
+
+    // Perfil do usuário: só o próprio dono lê/escreve, e nunca com senha.
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create, update: if signedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email'])
+        && request.resource.data.uid == userId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80;
+      allow delete: if false;
+    }
+
+    // Restaurantes: qualquer usuário logado vê; só quem criou edita/apaga.
+    match /gru-food/{storeId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && validStore(request.resource.data);
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && validStore(request.resource.data);
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Qualquer outra coleção fica fechada.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

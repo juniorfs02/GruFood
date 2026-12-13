@@ -20,7 +20,7 @@
             </ion-label>
               <p [ngClass]="{expense: transaction.type == 'expense', income: transaction.type == 'expense'}">Média R${{transaction.amount}}</p>
           </ion-item>
-          <ion-item-options side="end">
+          <ion-item-options side="end" *ngIf="isOwner(transaction)">
             <ion-item-option color="danger">
               <ion-icon name="trash-outline" (click)="delete_transaction(transaction.id)"></ion-icon>
             </ion-item-option>

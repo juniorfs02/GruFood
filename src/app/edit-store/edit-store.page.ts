@@ -2,6 +2,8 @@ import { FireserviceService } from './../fireservice.service';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
+const TIPOS_VALIDOS = ['Fast Food', 'Restaurante', 'Pizzaria', 'Outro'];
+
 @Component({
   selector: 'app-edit-store',
   templateUrl: './edit-store.page.html',
@@ -30,7 +32,9 @@ export class EditStorePage implements OnInit {
       }else{
         this.isEdit = true;
         this.fireService.get_single_transaction(data.type).subscribe((data:any) => {
-          console.log(data);
+          if(!data){
+            return;
+          }
           this.type = data.type; 
           this.title = data.title; 
           this.subTitle = data.subTitle; 
@@ -44,36 +48,60 @@ export class EditStorePage implements OnInit {
   ngOnInit() {
   }
 
-  addTransaction(){
-    this.loading = true;
-    if(this.isEdit){
-      this.updateTransaction();
+  /** Valida e normaliza o formulário; devolve null (e avisa o usuário) se algo estiver errado. */
+  private buildData() {
+    const title = (this.title || '').trim();
+    const subTitle = (this.subTitle || '').trim();
+    const address = (this.address || '').trim();
+    const amount = Number(this.amount);
+
+    if(!TIPOS_VALIDOS.includes(this.type)){
+      alert('Selecione o tipo do restaurante.');
+      return null;
+    }
+    if(!title || title.length > 100){
+      alert('Informe um título com até 100 caracteres.');
+      return null;
+    }
+    if(subTitle.length > 300 || address.length > 200){
+      alert('Descrição (até 300) ou endereço (até 200 caracteres) muito longos.');
+      return null;
+    }
+    if(this.amount === undefined || this.amount === null || String(this.amount).trim() === ''
+       || !isFinite(amount) || amount < 0 || amount > 10000){
+      alert('Informe um preço médio entre 0 e 10000.');
+      return null;
+    }
+    return { type: this.type, title, subTitle, address, amount };
+  }
+
+  async addTransaction(){
+    const data = this.buildData();
+    if(!data){
       return;
     }
-    let data = {
-      type: this.type, 
-      title: this.title, 
-      subTitle: this.subTitle, 
-      amount: this.amount, 
+    this.loading = true;
+    if(this.isEdit){
+      this.updateTransaction(data);
+      return;
     }
-    this.fireService.add_transaction(data).then((res:any) => {
-      console.log(res);
+    const ownerId = await this.fireService.getCurrentUid();
+    this.fireService.add_transaction({ ...data, ownerId }).then(() => {
       this.loading = false;
       this.router.navigateByUrl('/store')
+    }, () => {
+      this.loading = false;
+      alert('Não foi possível salvar o restaurante.');
     })
   }
 
-  updateTransaction(){
-    let data = {
-      type: this.type, 
-      title: this.title, 
-      subTitle: this.subTitle, 
-      address: this.address, 
-      amount: this.amount, 
-    }
-    this.fireService.updateTransaction(this.id,data).then((res:any) => {
-      console.log(res);
+  updateTransaction(data){
+    this.fireService.updateTransaction(this.id,data).then(() => {
+      this.loading = false;
       this.router.navigateByUrl('/store');
+    }, () => {
+      this.loading = false;
+      alert('Você não tem permissão para editar este restaurante.');
     })
   }
 

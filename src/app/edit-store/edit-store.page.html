@@ -11,12 +11,12 @@
         <ion-select-option value="Outro">Outro</ion-select-option>
       </ion-select>
 
-      <ion-input placeholder="Titulo" [(ngModel)] = "title"></ion-input>
-      <ion-input placeholder="Descrição" [(ngModel)] = "subTitle"></ion-input>
-      <ion-input placeholder="Endereço" [(ngModel)] = "address"></ion-input>
-      <ion-input placeholder="Preço Médio" type="number" [(ngModel)] = "amount"></ion-input>
+      <ion-input placeholder="Titulo" maxlength="100" [(ngModel)] = "title"></ion-input>
+      <ion-input placeholder="Descrição" maxlength="300" [(ngModel)] = "subTitle"></ion-input>
+      <ion-input placeholder="Endereço" maxlength="200" [(ngModel)] = "address"></ion-input>
+      <ion-input placeholder="Preço Médio" type="number" min="0" max="10000" [(ngModel)] = "amount"></ion-input>
 
-      <ion-button color="dark" (click)="addTransaction()">{{isEdit ? 'Editar' : 'Adicionar'}}&nbsp;<ion-spinner *ngIf="loading"></ion-spinner> </ion-button>
+      <ion-button color="dark" (click)="addTransaction()" [disabled]="loading">{{isEdit ? 'Editar' : 'Adicionar'}}&nbsp;<ion-spinner *ngIf="loading"></ion-spinner> </ion-button>
 
     </div>
   </div>
