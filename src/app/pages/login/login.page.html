@@ -1,7 +1,7 @@
 <ion-content class="ion-padding">
   <div class="fundo">
     <div id="logo">
-      <img src="../../../assets/img/grufoodnbg.png" alt=""><br><br><br>
+      <img src="assets/img/grufoodnbg.png" alt="GruFood"><br><br><br>
       <div class="container ion-text-center">
         <span id="logg">Login</span>
       </div>
@@ -9,8 +9,8 @@
     
     
     <div id="cad" class="container ion-text-center">
-      <span (click)='signup()'>Não possui uma conta? <ion-text color='primary'>Clique aqui</ion-text>
-      </span>
+      <span><a class="switch-link" routerLink="/signup">Não possui uma conta? <ion-text color='primary'>Clique aqui</ion-text>
+      </a></span>
     </div>
     <div class="container ion-text-center">
         <span>O aplicativo para te ajudar a encontrar o lugar perfeito para sua refeição em Guarulhos!</span>
@@ -20,11 +20,11 @@
   <div class="form">
     
         <ion-item class="ion-margin-top" lines="none">
-          <ion-input type="email" placeholder="E-mail" [(ngModel)]='email' ></ion-input>
+          <ion-input type="email" aria-label="E-mail" placeholder="E-mail" [(ngModel)]='email' ></ion-input>
         </ion-item>
 
         <ion-item class="ion-margin-top" lines="none">
-          <ion-input type="password" placeholder="Senha" [(ngModel)]='password'></ion-input>
+          <ion-input type="password" aria-label="Senha" placeholder="Senha" [(ngModel)]='password'></ion-input>
         </ion-item>
 
         <ion-button class="ion-margin-top" (click)="login()" color="light" expand="block">

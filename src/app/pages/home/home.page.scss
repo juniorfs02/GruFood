@@ -1,43 +1,48 @@
+.hero {
+  --carousel-item-width: 83%;
+  --carousel-gap: 16px;
+  --carousel-padding: 8.5%;
+  --carousel-snap: center;
+  margin-top: 10px;
 
-.slides{
-    margin-top: 10px;
-    img{
-      border-radius: 10px;
-      box-shadow: -1px 11px 13px -6px rgb(87, 86, 86);
-    }
-  
-    .title{
-      position: absolute;
-      bottom: 0;
-      color: white;
-      text-align: left;
-      font-weight: bold;
-      padding: 10px;
-      text-shadow: 1px 1px 2px grey;
-    }
-  }
-  ion-slide{
-    padding-bottom: 20px;
-  }
-  .category{
-    margin-top: 15px;
-    background-color: rgb(255, 30, 0);
-    color: white;
-    padding:5px 25px 5px 25px;
+  img {
     border-radius: 10px;
-    font-size: 12px;
-    font-weight: bold;
-   
+    box-shadow: -1px 11px 13px -6px rgb(87, 86, 86);
   }
-  
-  .listSlides{
-    padding-top: 40px;;
-    img{
-      border-radius: 10px;
-      min-height: 200px;
-      max-height: 200px;
-      box-shadow: -1px 11px 13px -6px rgb(87, 86, 86);
-    }
-  }
+}
 
- 
+.categories {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 16px 20px;
+}
+
+.category {
+  margin-top: 15px;
+  background-color: rgb(255, 30, 0);
+  color: white;
+  padding: 5px 25px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.listSlides {
+  --carousel-item-width: calc((100% - 2 * 20px) / 2.4);
+  --carousel-gap: 20px;
+  padding-top: 40px;
+  padding-bottom: 20px;
+
+  img {
+    border-radius: 10px;
+    min-height: 200px;
+    max-height: 200px;
+    object-fit: cover;
+    box-shadow: -1px 11px 13px -6px rgb(87, 86, 86);
+  }
+}

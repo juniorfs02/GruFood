@@ -1,86 +1,38 @@
-<ion-content >
-  
-  
-  <ion-slides class="listSlides" [options]='slideOpts' pager="true">
-    <ion-slide>
-      <div routerLink="/store">
-        <img src="../../assets/img/grufoodpro.png">
-      </div>
-    </ion-slide>
-    <ion-slide>
-      <div routerLink="/store">
-        <img src="../../assets/img/grufoodres.png">
-      </div>
-    </ion-slide>
-    <ion-slide>
-      <div routerLink="/store">
-        <img src="../../assets/img/grufoodrbg.png">
-      </div>
-    </ion-slide>
-  </ion-slides>  
+<ion-content>
+  <div appCarousel #hero="carousel" class="hero">
+    @for (banner of banners; track banner.src) {
+      <a routerLink="/store">
+        <img [src]="banner.src" [alt]="banner.alt" />
+      </a>
+    }
+  </div>
+  <div class="carousel-pager" aria-hidden="true">
+    @for (i of hero.dots(); track i) {
+      <span [class.active]="hero.active() === i"></span>
+    }
+  </div>
 
-<ion-slides [options]='slideOpts3'>
-  <ion-slide >
-    <div class="category" routerLink="/store">
-      <p>LISTA</p>
-    </div>
-  </ion-slide>
-  <ion-slide >
-    <div class="category"  routerLink="/sobre">
-      <p>SOBRE</p>
-    </div>
-  </ion-slide>
-  <ion-slide >
-    <div class="category" (click)="logout()">
-      <p>LOGOUT</p>
-    </div>
-  </ion-slide>
-</ion-slides>
+  <nav class="categories">
+    <a class="category" routerLink="/store">LISTA</a>
+    <a class="category" routerLink="/sobre">SOBRE</a>
+    <button type="button" class="category" (click)="logout()">LOGOUT</button>
+  </nav>
 
-<ion-item lines='none'>
-  Recomendados 
-</ion-item>
-<ion-slides class="listSlides" [options]='slideOpts3'>
-  <ion-slide>
-    <div>
-      <img src="../../assets/img/bk.png">
-    </div>
-  </ion-slide>
-  <ion-slide>
-    <div>
-      <img src="../../assets/img/kfc.png">
-    </div>
-  </ion-slide>
-  <ion-slide>
-    <div>
-      <img src="../../assets/img/mcd.png">
-    </div>
-  </ion-slide>
-  <ion-slide>
-    <div>
-      <img src="../../assets/img/giraffas.png">
-    </div>
-  </ion-slide>
-</ion-slides>
+  <ion-item lines="none">Recomendados</ion-item>
+  <div appCarousel class="listSlides">
+    @for (item of recommended; track item.src) {
+      <div>
+        <img [src]="item.src" [alt]="item.alt" />
+      </div>
+    }
+  </div>
 
-<ion-item lines='none'>
-  Novos em Guarulhos
-</ion-item>
-<ion-slides class="listSlides" [options]='slideOpts3'>
-  <ion-slide>
-    <div>
-      <img src="../../assets/img/cb.png">
-    </div>
-  </ion-slide>
-  <ion-slide>
-    <div>
-      <img src="../../assets/img/charada.png">
-    </div>
-  </ion-slide>
-  <ion-slide>
-    <div>
-      <img src="../../assets/img/rafa.png">`
-    </div>
-  </ion-slide>
-</ion-slides>
+  <ion-item lines="none">Novos em Guarulhos</ion-item>
+  <div appCarousel class="listSlides">
+    @for (item of newcomers; track item.src) {
+      <div>
+        <img [src]="item.src" [alt]="item.alt" />
+      </div>
+    }
+  </div>
 </ion-content>

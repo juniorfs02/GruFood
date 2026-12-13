@@ -1,108 +1,154 @@
-import { FireserviceService } from './../fireservice.service';
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-
-const TIPOS_VALIDOS = ['Fast Food', 'Restaurante', 'Pizzaria', 'Outro'];
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import {
+  IonButton,
+  IonContent,
+  IonIcon,
+  IonInput,
+  IonSelect,
+  IonSelectOption,
+  IonSpinner,
+} from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { arrowBackOutline } from 'ionicons/icons';
+import { take } from 'rxjs';
+import { AuthService } from '../../core/auth.service';
+import {
+  RESTAURANT_TYPES,
+  RestaurantService,
+  type RestaurantInput,
+  type RestaurantType,
+} from '../../core/restaurant.service';
 
 @Component({
   selector: 'app-edit-store',
+  imports: [
+    FormsModule,
+    RouterLink,
+    IonContent,
+    IonIcon,
+    IonSelect,
+    IonSelectOption,
+    IonInput,
+    IonButton,
+    IonSpinner,
+  ],
   templateUrl: './edit-store.page.html',
   styleUrls: ['./edit-store.page.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditStorePage implements OnInit {
+  private readonly restaurants = inject(RestaurantService);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
-  isEdit: boolean;
-  type: string;
-  title: string;
-  subTitle: string;
-  amount: string;
-  address: string;
-  id: any;
-  loading: boolean;
+  /** Vem da rota `edit-store/:id`; "add" significa cadastro novo. */
+  readonly id = input.required<string>();
+  readonly isEdit = computed(() => this.id() !== 'add');
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private fireService: FireserviceService
-  ) {
-    this.route.params.subscribe((data:any) => {
-      this.id = data.type;
-      if(data.type == 'add'){
-        this.isEdit = false;
-      }else{
-        this.isEdit = true;
-        this.fireService.get_single_transaction(data.type).subscribe((data:any) => {
-          if(!data){
-            return;
-          }
-          this.type = data.type; 
-          this.title = data.title; 
-          this.subTitle = data.subTitle; 
-          this.address = data.address; 
-          this.amount = data.amount; 
-        })      
-      }
-    }) 
-   }
+  readonly types = RESTAURANT_TYPES;
+  readonly type = signal<RestaurantType | ''>('');
+  readonly title = signal('');
+  readonly subTitle = signal('');
+  readonly address = signal('');
+  readonly amount = signal<string | number | null>(null);
+  readonly loading = signal(false);
 
-  ngOnInit() {
+  constructor() {
+    addIcons({ arrowBackOutline });
+  }
+
+  ngOnInit(): void {
+    if (!this.isEdit()) {
+      return;
+    }
+    this.restaurants
+      .get(this.id())
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((restaurant) => {
+        if (!restaurant) {
+          return;
+        }
+        this.type.set(restaurant.type);
+        this.title.set(restaurant.title);
+        this.subTitle.set(restaurant.subTitle);
+        this.address.set(restaurant.address);
+        this.amount.set(restaurant.amount);
+      });
   }
 
   /** Valida e normaliza o formulário; devolve null (e avisa o usuário) se algo estiver errado. */
-  private buildData() {
-    const title = (this.title || '').trim();
-    const subTitle = (this.subTitle || '').trim();
-    const address = (this.address || '').trim();
-    const amount = Number(this.amount);
+  private buildData(): RestaurantInput | null {
+    const type = this.type();
+    const title = this.title().trim();
+    const subTitle = this.subTitle().trim();
+    const address = this.address().trim();
+    const rawAmount = this.amount();
+    const amount = Number(rawAmount);
 
-    if(!TIPOS_VALIDOS.includes(this.type)){
+    if (!type || !RESTAURANT_TYPES.includes(type)) {
       alert('Selecione o tipo do restaurante.');
       return null;
     }
-    if(!title || title.length > 100){
+    if (!title || title.length > 100) {
       alert('Informe um título com até 100 caracteres.');
       return null;
     }
-    if(subTitle.length > 300 || address.length > 200){
+    if (subTitle.length > 300 || address.length > 200) {
       alert('Descrição (até 300) ou endereço (até 200 caracteres) muito longos.');
       return null;
     }
-    if(this.amount === undefined || this.amount === null || String(this.amount).trim() === ''
-       || !isFinite(amount) || amount < 0 || amount > 10000){
+    if (
+      rawAmount === null ||
+      String(rawAmount).trim() === '' ||
+      !Number.isFinite(amount) ||
+      amount < 0 ||
+      amount > 10000
+    ) {
       alert('Informe um preço médio entre 0 e 10000.');
       return null;
     }
-    return { type: this.type, title, subTitle, address, amount };
+    return { type, title, subTitle, address, amount };
   }
 
-  async addTransaction(){
+  async save(): Promise<void> {
     const data = this.buildData();
-    if(!data){
+    if (!data) {
       return;
     }
-    this.loading = true;
-    if(this.isEdit){
-      this.updateTransaction(data);
-      return;
+    this.loading.set(true);
+    try {
+      if (this.isEdit()) {
+        await this.restaurants.update(this.id(), data);
+      } else {
+        const user = await this.auth.currentUser();
+        if (!user) {
+          await this.router.navigateByUrl('/');
+          return;
+        }
+        await this.restaurants.add(data, user.uid);
+      }
+      await this.router.navigateByUrl('/store');
+    } catch {
+      alert(
+        this.isEdit()
+          ? 'Você não tem permissão para editar este restaurante.'
+          : 'Não foi possível salvar o restaurante.',
+      );
+    } finally {
+      this.loading.set(false);
     }
-    const ownerId = await this.fireService.getCurrentUid();
-    this.fireService.add_transaction({ ...data, ownerId }).then(() => {
-      this.loading = false;
-      this.router.navigateByUrl('/store')
-    }, () => {
-      this.loading = false;
-      alert('Não foi possível salvar o restaurante.');
-    })
   }
-
-  updateTransaction(data){
-    this.fireService.updateTransaction(this.id,data).then(() => {
-      this.loading = false;
-      this.router.navigateByUrl('/store');
-    }, () => {
-      this.loading = false;
-      alert('Você não tem permissão para editar este restaurante.');
-    })
-  }
-
 }

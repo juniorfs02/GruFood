@@ -1,7 +1,7 @@
 {
-  "name": "myBlog",
+  "name": "grufood",
   "integrations": {
     "capacitor": {}
   },
-  "type": "angular"
+  "type": "angular-standalone"
 }

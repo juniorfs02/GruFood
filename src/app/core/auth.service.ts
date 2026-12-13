@@ -1,65 +1,57 @@
-import { Injectable } from "@angular/core";
-import { AngularFireAuth } from "@angular/fire/auth";
-import { AngularFirestore } from "@angular/fire/firestore";
+import { inject, Injectable, signal } from '@angular/core';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  type User,
+  type UserCredential,
+} from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { FIREBASE_AUTH, FIRESTORE } from './firebase';
 
-@Injectable({
-  providedIn: "root",
-})
-export class FireserviceService {
-  collectionName = 'gru-food'
+export interface UserProfile {
+  uid: string;
+  name: string;
+  email: string;
+}
 
-  constructor(
-    public firestore: AngularFirestore,
-    public auth: AngularFireAuth
-  ) {}
-  loginWithEmail(data) {
-    return this.auth.signInWithEmailAndPassword(data.email, data.password);
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly auth = inject(FIREBASE_AUTH);
+  private readonly db = inject(FIRESTORE);
+
+  /** Usuário logado; `undefined` enquanto o Firebase ainda restaura a sessão. */
+  readonly user = signal<User | null | undefined>(undefined);
+
+  constructor() {
+    onAuthStateChanged(this.auth, (user) => this.user.set(user));
   }
 
-  signup(data) {
-    return this.auth.createUserWithEmailAndPassword(data.email, data.password);
+  /** Espera o Firebase restaurar a sessão salva e devolve o usuário (ou null). */
+  async currentUser(): Promise<User | null> {
+    await this.auth.authStateReady();
+    return this.auth.currentUser;
   }
 
-  logout() {
-    return this.auth.signOut();
+  login(email: string, password: string): Promise<UserCredential> {
+    return signInWithEmailAndPassword(this.auth, email, password);
   }
 
-  async getCurrentUid(): Promise<string | null> {
-    const user = await this.auth.currentUser;
-    return user ? user.uid : null;
+  signup(email: string, password: string): Promise<UserCredential> {
+    return createUserWithEmailAndPassword(this.auth, email, password);
+  }
+
+  logout(): Promise<void> {
+    return signOut(this.auth);
   }
 
   // Nunca grave a senha aqui: quem guarda a senha é o Firebase Auth.
-  saveDetails(data: { uid: string; name: string; email: string }) {
-    return this.firestore.collection("users").doc(data.uid).set({
-      uid: data.uid,
-      name: data.name,
-      email: data.email,
+  saveProfile(profile: UserProfile): Promise<void> {
+    return setDoc(doc(this.db, 'users', profile.uid), {
+      uid: profile.uid,
+      name: profile.name,
+      email: profile.email,
     });
   }
-
-  getDetails(data) {
-    return this.firestore.collection("users").doc(data.uid).valueChanges();
-  }
-
-  get_transactions(){
-    return this.firestore.collection(this.collectionName).snapshotChanges();
-  }
-
-  add_transaction(data){
-    return this.firestore.collection(this.collectionName).add(data);
-  }
-
-  delete_transaction(id){
-    return this.firestore.doc(this.collectionName + '/' + id).delete();
-  }
-
-  get_single_transaction(id){
-    return this.firestore.collection(this.collectionName).doc(id).valueChanges();
-  }
-
-  updateTransaction(id,data){
-    return this.firestore.doc(this.collectionName + '/' + id).update(data);
-  }
 }
-

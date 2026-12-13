@@ -1,107 +1,41 @@
-import { Component } from '@angular/core';
-import { Router } from '@angular/router';
-import { FireserviceService } from '../fireservice.service';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { IonContent, IonItem } from '@ionic/angular';
+import { AuthService } from '../../core/auth.service';
+import { CarouselDirective } from '../../shared/carousel.directive';
 
 @Component({
   selector: 'app-home',
-  templateUrl: 'home.page.html',
-  styleUrls: ['home.page.scss'],
+  imports: [RouterLink, IonContent, IonItem, CarouselDirective],
+  templateUrl: './home.page.html',
+  styleUrls: ['./home.page.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomePage {
-  public slideOpts2 = {
-    slidesPerView: 2.8,
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  readonly banners = [
+    { src: 'assets/img/grufoodpro.png', alt: 'GruFood: procure restaurantes' },
+    { src: 'assets/img/grufoodres.png', alt: 'GruFood: restaurantes de Guarulhos' },
+    { src: 'assets/img/grufoodrbg.png', alt: 'GruFood' },
+  ];
+
+  readonly recommended = [
+    { src: 'assets/img/bk.png', alt: 'Burger King' },
+    { src: 'assets/img/kfc.png', alt: 'KFC' },
+    { src: 'assets/img/mcd.png', alt: "McDonald's" },
+    { src: 'assets/img/giraffas.png', alt: 'Giraffas' },
+  ];
+
+  readonly newcomers = [
+    { src: 'assets/img/cb.png', alt: 'Coco Bambu' },
+    { src: 'assets/img/charada.png', alt: 'Charada Burguer' },
+    { src: 'assets/img/rafa.png', alt: 'Rafa Burger' },
+  ];
+
+  async logout(): Promise<void> {
+    await this.auth.logout();
+    await this.router.navigateByUrl('/');
   }
-  public slideOpts3 = {
-    slidesPerView: 2.4,
-    spaceBetween:20,
-    
-  }
-  public slideOpts = {
-    slidesPerView: 1.2,
-    spaceBetween: 50,
-    centeredSlides: true,
-    initialSlide: 2,
-    coverflowEffect: {
-      rotate: 0,
-      stretch: 0,
-      depth: 200,
-      modifier: 1,
-      slideShadows: false,
-    },
-    on: {
-      beforeInit() {
-        const swiper = this;
-
-        swiper.classNames.push(`${swiper.params.containerModifierClass}coverflow`);
-        swiper.classNames.push(`${swiper.params.containerModifierClass}3d`);
-
-        swiper.params.watchSlidesProgress = true;
-        swiper.originalParams.watchSlidesProgress = true;
-      },
-      setTranslate() {
-        const swiper = this;
-        const {
-          width: swiperWidth, height: swiperHeight, slides, $wrapperEl, slidesSizesGrid, $
-        } = swiper;
-        const params = swiper.params.coverflowEffect;
-        const isHorizontal = swiper.isHorizontal();
-        const transform$$1 = swiper.translate;
-        const center = isHorizontal ? -transform$$1 + (swiperWidth / 2) : -transform$$1 + (swiperHeight / 2);
-        const rotate = isHorizontal ? params.rotate : -params.rotate;
-        const translate = params.depth;
-        // Each slide offset from center
-        for (let i = 0, length = slides.length; i < length; i += 1) {
-          const $slideEl = slides.eq(i);
-          const slideSize = slidesSizesGrid[i];
-          const slideOffset = $slideEl[0].swiperSlideOffset;
-          const offsetMultiplier = ((center - slideOffset - (slideSize / 2)) / slideSize) * params.modifier;
-
-          let rotateY = isHorizontal ? rotate * offsetMultiplier : 0;
-          let rotateX = isHorizontal ? 0 : rotate * offsetMultiplier;
-          // var rotateZ = 0
-          let translateZ = -translate * Math.abs(offsetMultiplier);
-
-          let translateY = isHorizontal ? 0 : params.stretch * (offsetMultiplier);
-          let translateX = isHorizontal ? params.stretch * (offsetMultiplier) : 0;
-
-          // Fix for ultra small values
-          if (Math.abs(translateX) < 0.001) translateX = 0;
-          if (Math.abs(translateY) < 0.001) translateY = 0;
-          if (Math.abs(translateZ) < 0.001) translateZ = 0;
-          if (Math.abs(rotateY) < 0.001) rotateY = 0;
-          if (Math.abs(rotateX) < 0.001) rotateX = 0;
-
-          const slideTransform = `translate3d(${translateX}px,${translateY}px,${translateZ}px)  rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-
-          $slideEl.transform(slideTransform);
-          $slideEl[0].style.zIndex = -Math.abs(Math.round(offsetMultiplier)) + 1;
-
-        }
-
-        // Set correct perspective for IE10
-        if (swiper.support.pointerEvents || swiper.support.prefixedPointerEvents) {
-          const ws = $wrapperEl[0].style;
-          ws.perspectiveOrigin = `${center}px 50%`;
-        }
-      },
-      setTransition(duration) {
-        const swiper = this;
-        swiper.slides
-          .transition(duration)
-          .find('.swiper-slide-shadow-top, .swiper-slide-shadow-right, .swiper-slide-shadow-bottom, .swiper-slide-shadow-left')
-          .transition(duration);
-      }
-    }
-  }
-  constructor(
-    private fireService: FireserviceService,
-    private router: Router
-  ) {}
-
-  logout() {
-    this.fireService.logout().then(() => {
-      this.router.navigateByUrl('');
-    });
-  }
-
 }

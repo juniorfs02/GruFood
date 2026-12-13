@@ -1,23 +1,51 @@
 <ion-content>
-  <ion-icon name="arrow-back-outline" color="dark" class="ion-padding" routerLink="/store"></ion-icon>
+  <a routerLink="/store" aria-label="Voltar">
+    <ion-icon name="arrow-back-outline" color="dark" class="ion-padding"></ion-icon>
+  </a>
   <div class="main-section">
-    <h3 class="ion-padding">{{isEdit ? 'Editar Restaurante' : 'Adicionar Restaurante'}}</h3>
+    <h3 class="ion-padding">{{ isEdit() ? 'Editar Restaurante' : 'Adicionar Restaurante' }}</h3>
     <div class="form ion-padding ion-margin">
-
-      <ion-select interface="action-sheet" [(ngModel)]="type" placeholder="Selecione o tipo">
-        <ion-select-option value="Fast Food">Fast-Food</ion-select-option>
-        <ion-select-option value="Restaurante">Restaurante</ion-select-option>
-        <ion-select-option value="Pizzaria">Pizzaria</ion-select-option>
-        <ion-select-option value="Outro">Outro</ion-select-option>
+      <ion-select
+        interface="action-sheet"
+        aria-label="Tipo"
+        placeholder="Selecione o tipo"
+        [(ngModel)]="type"
+      >
+        @for (option of types; track option) {
+          <ion-select-option [value]="option">{{
+            option === 'Fast Food' ? 'Fast-Food' : option
+          }}</ion-select-option>
+        }
       </ion-select>
 
-      <ion-input placeholder="Titulo" maxlength="100" [(ngModel)] = "title"></ion-input>
-      <ion-input placeholder="Descrição" maxlength="300" [(ngModel)] = "subTitle"></ion-input>
-      <ion-input placeholder="Endereço" maxlength="200" [(ngModel)] = "address"></ion-input>
-      <ion-input placeholder="Preço Médio" type="number" min="0" max="10000" [(ngModel)] = "amount"></ion-input>
+      <ion-input aria-label="Título" placeholder="Titulo" maxlength="100" [(ngModel)]="title"></ion-input>
+      <ion-input
+        aria-label="Descrição"
+        placeholder="Descrição"
+        maxlength="300"
+        [(ngModel)]="subTitle"
+      ></ion-input>
+      <ion-input
+        aria-label="Endereço"
+        placeholder="Endereço"
+        maxlength="200"
+        [(ngModel)]="address"
+      ></ion-input>
+      <ion-input
+        aria-label="Preço médio"
+        placeholder="Preço Médio"
+        type="number"
+        min="0"
+        max="10000"
+        [(ngModel)]="amount"
+      ></ion-input>
 
-      <ion-button color="dark" (click)="addTransaction()" [disabled]="loading">{{isEdit ? 'Editar' : 'Adicionar'}}&nbsp;<ion-spinner *ngIf="loading"></ion-spinner> </ion-button>
-
+      <ion-button color="dark" (click)="save()" [disabled]="loading()">
+        {{ isEdit() ? 'Editar' : 'Adicionar' }}&nbsp;
+        @if (loading()) {
+          <ion-spinner></ion-spinner>
+        }
+      </ion-button>
     </div>
   </div>
 </ion-content>

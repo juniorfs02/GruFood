@@ -1,64 +1,59 @@
-import { Component, OnInit } from '@angular/core';
-import { FireserviceService } from '../fireservice.service';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { IonButton, IonContent, IonInput, IonItem, IonText } from '@ionic/angular';
+import { AuthService } from '../../core/auth.service';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-signup',
+  imports: [FormsModule, RouterLink, IonContent, IonItem, IonInput, IonButton, IonText],
   templateUrl: './signup.page.html',
   styleUrls: ['./signup.page.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SignupPage implements OnInit {
-  public email:any;
-  public password:any;
-  public name:any;
-  constructor(
-    public fireService:FireserviceService,
-    public router:Router
-  ) { }
+export class SignupPage {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
-  ngOnInit() {
-  }
+  name = '';
+  email = '';
+  password = '';
 
-  signup(){
-    const name = (this.name || '').trim();
-    const email = (this.email || '').trim();
-    if(!name || name.length > 80){
+  async signup(): Promise<void> {
+    const name = this.name.trim();
+    const email = this.email.trim();
+    if (!name || name.length > 80) {
       alert('Informe um nome com até 80 caracteres.');
       return;
     }
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    if (!EMAIL_PATTERN.test(email)) {
       alert('Informe um e-mail válido.');
       return;
     }
-    if(!this.password || this.password.length < 8){
+    if (this.password.length < 8) {
       alert('A senha precisa ter pelo menos 8 caracteres.');
       return;
     }
 
-    this.fireService.signup({email,password:this.password}).then(res=>{
-      if(res.user && res.user.uid){
-        // A senha fica só no Firebase Auth; no Firestore vão apenas dados de perfil.
-        const data = {
-          email,
-          name,
-          uid:res.user.uid
-        }
-        this.password = '';
-        this.fireService.saveDetails(data).then(()=>{
-         alert('Conta Cadastrada!');
-         this.router.navigateByUrl('');
-        },()=>{
-          alert('Não foi possível salvar seus dados. Tente novamente.');
-        })
-      }
-    },err=>{
-      alert(err.message);
-    })
+    let uid: string;
+    try {
+      const credential = await this.auth.signup(email, this.password);
+      uid = credential.user.uid;
+      this.password = '';
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Não foi possível criar a conta.');
+      return;
+    }
+
+    try {
+      // A senha fica só no Firebase Auth; no Firestore vão apenas dados de perfil.
+      await this.auth.saveProfile({ uid, name, email });
+      alert('Conta Cadastrada!');
+      await this.router.navigateByUrl('/');
+    } catch {
+      alert('Não foi possível salvar seus dados. Tente novamente.');
+    }
   }
-
-
-  login(){
-    this.router.navigateByUrl('');
-  }
-
 }

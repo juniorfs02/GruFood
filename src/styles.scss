@@ -1,0 +1,48 @@
+// Estilos globais do GruFood.
+
+// Carrossel horizontal com rolagem que "encaixa" em cada item.
+// Substitui o <ion-slides>, que foi removido do Ionic.
+.carousel {
+  display: flex;
+  gap: var(--carousel-gap, 0px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--carousel-padding, 0px);
+  padding-inline: var(--carousel-padding, 0px);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > * {
+    flex: 0 0 var(--carousel-item-width, 100%);
+    scroll-snap-align: var(--carousel-snap, start);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+.carousel-pager {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 0;
+
+  span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ion-color-medium);
+    opacity: 0.4;
+    transition: opacity 0.2s;
+
+    &.active {
+      opacity: 1;
+      background: var(--ion-color-primary);
+    }
+  }
+}

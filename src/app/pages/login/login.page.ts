@@ -1,43 +1,36 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { FireserviceService } from '../fireservice.service';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { IonButton, IonContent, IonInput, IonItem, IonText } from '@ionic/angular';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-login',
+  imports: [FormsModule, RouterLink, IonContent, IonItem, IonInput, IonButton, IonText],
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoginPage implements OnInit {
-  public email:any;
-  public password:any;
+export class LoginPage {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
-  constructor(
-    public router:Router,
-    public fireService:FireserviceService
-  ) { }
+  email = '';
+  password = '';
 
-  ngOnInit() {
-  }
-
-
-  login(){
-    const email = (this.email || '').trim();
-    if(!email || !this.password){
+  async login(): Promise<void> {
+    const email = this.email.trim();
+    if (!email || !this.password) {
       alert('Informe e-mail e senha.');
       return;
     }
-    this.fireService.loginWithEmail({email,password:this.password}).then(res=>{
-      if(res.user && res.user.uid){
-        this.password = '';
-        this.router.navigateByUrl('home');
-      }
-    },()=>{
+    try {
+      await this.auth.login(email, this.password);
+      this.password = '';
+      await this.router.navigateByUrl('/home');
+    } catch {
       // Mensagem genérica de propósito: não revela se o e-mail existe.
       alert('E-mail ou senha inválidos.');
-    })
-  }
-
-  signup(){
-    this.router.navigateByUrl('signup');
+    }
   }
 }

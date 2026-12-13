@@ -1,48 +1,72 @@
-import { FireserviceService } from './../fireservice.service';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import {
+  IonContent,
+  IonFabButton,
+  IonIcon,
+  IonItem,
+  IonItemOption,
+  IonItemOptions,
+  IonItemSliding,
+  IonLabel,
+  IonList,
+} from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { addOutline, arrowBackOutline, createOutline, trashOutline } from 'ionicons/icons';
+import { catchError, of } from 'rxjs';
+import { AuthService } from '../../core/auth.service';
+import { RestaurantService, type Restaurant } from '../../core/restaurant.service';
 
 @Component({
   selector: 'app-store',
+  imports: [
+    RouterLink,
+    IonContent,
+    IonList,
+    IonItemSliding,
+    IonItem,
+    IonLabel,
+    IonItemOptions,
+    IonItemOption,
+    IonIcon,
+    IonFabButton,
+  ],
   templateUrl: './store.page.html',
   styleUrls: ['./store.page.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class StorePage implements OnInit {
-  grufoodTransactions: any;
-  currentUid: string | null = null;
-  constructor(
-    public fireService:FireserviceService
-  ) { 
-     this.fireService.getCurrentUid().then(uid => this.currentUid = uid);
-     this.fireService.get_transactions().subscribe((res)  => {
-      this.grufoodTransactions = res.map (e => {
-        return {
-          id: e.payload.doc.id,
-          type: e.payload.doc.data()['type'],
-          title: e.payload.doc.data()['title'],
-          subTitle: e.payload.doc.data()['subTitle'],
-          address: e.payload.doc.data()['address'],
-          amount: e.payload.doc.data()['amount'],
-          ownerId: e.payload.doc.data()['ownerId'],
+export class StorePage {
+  private readonly restaurants = inject(RestaurantService);
+  private readonly auth = inject(AuthService);
 
-        }
-      })
-     },() => {
-      alert('Não foi possível carregar a lista de restaurantes.');
-     })
-  }
+  readonly list = toSignal(
+    this.restaurants.list().pipe(
+      catchError(() => {
+        alert('Não foi possível carregar a lista de restaurantes.');
+        return of([] as Restaurant[]);
+      }),
+    ),
+    { initialValue: [] as Restaurant[] },
+  );
 
-  ngOnInit() {
+  private readonly uid = computed(() => this.auth.user()?.uid ?? null);
+
+  constructor() {
+    addIcons({ arrowBackOutline, trashOutline, createOutline, addOutline });
   }
 
   // Só o dono vê os botões de editar/apagar; as regras do Firestore garantem isso no servidor.
-  isOwner(transaction): boolean {
-    return !!this.currentUid && transaction.ownerId === this.currentUid;
+  isOwner(restaurant: Restaurant): boolean {
+    const uid = this.uid();
+    return !!uid && restaurant.ownerId === uid;
   }
 
-  delete_transaction(transactionId){
-    this.fireService.delete_transaction(transactionId).catch(() => {
+  async remove(id: string): Promise<void> {
+    try {
+      await this.restaurants.remove(id);
+    } catch {
       alert('Você não tem permissão para apagar este restaurante.');
-    })
+    }
   }
-
 }
