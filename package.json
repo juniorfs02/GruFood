@@ -26,6 +26,8 @@
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/keyboard": "^9.0.0",
     "@capacitor/status-bar": "^9.0.2",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@ionic/angular": "^9.1.0",
     "firebase": "^13.5.0",
     "ionicons": "^8.1.1",

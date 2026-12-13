@@ -24,6 +24,7 @@ import { addIcons } from 'ionicons';
 import { arrowBackOutline } from 'ionicons/icons';
 import { take } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
+import { ToastService } from '../../core/toast.service';
 import {
   RESTAURANT_TYPES,
   RestaurantService,
@@ -51,6 +52,7 @@ import {
 export class EditStorePage implements OnInit {
   private readonly restaurants = inject(RestaurantService);
   private readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -99,15 +101,15 @@ export class EditStorePage implements OnInit {
     const amount = Number(rawAmount);
 
     if (!type || !RESTAURANT_TYPES.includes(type)) {
-      alert('Selecione o tipo do restaurante.');
+      this.toast.error('Selecione o tipo do restaurante.');
       return null;
     }
     if (!title || title.length > 100) {
-      alert('Informe um título com até 100 caracteres.');
+      this.toast.error('Informe um título com até 100 caracteres.');
       return null;
     }
     if (subTitle.length > 300 || address.length > 200) {
-      alert('Descrição (até 300) ou endereço (até 200 caracteres) muito longos.');
+      this.toast.error('Descrição (até 300) ou endereço (até 200 caracteres) muito longos.');
       return null;
     }
     if (
@@ -117,7 +119,7 @@ export class EditStorePage implements OnInit {
       amount < 0 ||
       amount > 10000
     ) {
-      alert('Informe um preço médio entre 0 e 10000.');
+      this.toast.error('Informe um preço médio entre 0 e 10000.');
       return null;
     }
     return { type, title, subTitle, address, amount };
@@ -142,7 +144,7 @@ export class EditStorePage implements OnInit {
       }
       await this.router.navigateByUrl('/store');
     } catch {
-      alert(
+      this.toast.error(
         this.isEdit()
           ? 'Você não tem permissão para editar este restaurante.'
           : 'Não foi possível salvar o restaurante.',

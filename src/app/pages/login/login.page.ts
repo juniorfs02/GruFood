@@ -1,18 +1,20 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonInput, IonItem, IonText } from '@ionic/angular';
+import { IonButton, IonContent, IonInput, IonItem } from '@ionic/angular';
 import { AuthService } from '../../core/auth.service';
+import { ToastService } from '../../core/toast.service';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterLink, IonContent, IonItem, IonInput, IonButton, IonText],
+  imports: [FormsModule, RouterLink, IonContent, IonItem, IonInput, IonButton],
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginPage {
   private readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
 
   email = '';
@@ -21,7 +23,7 @@ export class LoginPage {
   async login(): Promise<void> {
     const email = this.email.trim();
     if (!email || !this.password) {
-      alert('Informe e-mail e senha.');
+      this.toast.error('Informe e-mail e senha.');
       return;
     }
     try {
@@ -30,7 +32,7 @@ export class LoginPage {
       await this.router.navigateByUrl('/home');
     } catch {
       // Mensagem genérica de propósito: não revela se o e-mail existe.
-      alert('E-mail ou senha inválidos.');
+      this.toast.error('E-mail ou senha inválidos.');
     }
   }
 }

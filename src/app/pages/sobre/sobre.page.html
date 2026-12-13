@@ -2,19 +2,34 @@
   <a routerLink="/home" aria-label="Voltar">
     <ion-icon name="arrow-back-outline" color="dark" class="ion-padding"></ion-icon>
   </a>
-  <div class="main-div ion-padding">
-    <h1 class="ion-padding">Sobre</h1>
-    <div appCarousel #about="carousel" class="listSlides">
-      @for (slide of slides; track slide.src) {
-        <div>
-          <img [src]="slide.src" [alt]="slide.alt" />
-        </div>
-      }
-    </div>
-    <div class="carousel-pager" aria-hidden="true">
-      @for (i of about.dots(); track i) {
-        <span [class.active]="about.active() === i"></span>
-      }
-    </div>
-  </div>
+
+  <main class="sobre">
+    <header class="hero">
+      <img src="assets/img/grufoodnbg.webp" alt="GruFood" width="600" height="343" />
+      <h1>O app que vai te apresentar os melhores restaurantes de Guarulhos.</h1>
+    </header>
+
+    <section aria-labelledby="como-usar">
+      <h2 id="como-usar">Como usar</h2>
+      <ol class="steps">
+        <li>
+          Na tela inicial, toque em <strong>Lista</strong> para ver os restaurantes recomendados.
+        </li>
+        <li>Para adicionar um restaurante, toque no botão <strong>+</strong> no canto da lista.</li>
+        <li>
+          Preencha tipo, título, descrição, endereço e preço médio e toque em
+          <strong>Adicionar</strong>.
+        </li>
+        <li>
+          Para editar ou excluir um restaurante que você cadastrou, arraste-o para a esquerda:
+          aparecem as opções <strong>Excluir</strong> e <strong>Editar</strong>.
+        </li>
+      </ol>
+    </section>
+
+    <footer class="credits">
+      <p>Desenvolvido por <strong>Elivan Ferreira</strong></p>
+      <p>O GruFood não é um app de delivery.</p>
+    </footer>
+  </main>
 </ion-content>

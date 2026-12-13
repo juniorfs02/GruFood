@@ -3,41 +3,62 @@
     <ion-icon name="arrow-back-outline" color="dark" class="ion-padding"></ion-icon>
   </a>
   <div class="logo">
-    <img src="assets/img/grufoodnbg.png" alt="GruFood" />
+    <img src="assets/img/grufoodnbg.webp" alt="GruFood" width="600" height="343" />
   </div>
   <div class="main-div ion-padding">
     <h1 class="ion-padding">Lista de Restaurantes</h1>
 
     <div class="list">
       <ion-list>
-        @for (restaurant of list(); track restaurant.id) {
-          <ion-item-sliding>
-            <ion-item>
+        @if (list(); as items) {
+          @for (restaurant of items; track restaurant.id) {
+            <ion-item-sliding>
+              <ion-item>
+                <ion-label>
+                  {{ restaurant.title }}
+                  <p>{{ restaurant.subTitle }}</p>
+                  <p>{{ restaurant.address }}</p>
+                  <div class="tipo">
+                    <p>{{ restaurant.type }}</p>
+                  </div>
+                </ion-label>
+                <p>Média R${{ restaurant.amount }}</p>
+              </ion-item>
+              @if (isOwner(restaurant)) {
+                <ion-item-options side="end">
+                  <ion-item-option
+                    color="danger"
+                    (click)="remove(restaurant.id)"
+                    aria-label="Apagar"
+                  >
+                    <ion-icon name="trash-outline"></ion-icon>
+                  </ion-item-option>
+                  <ion-item-option
+                    color="dark"
+                    [routerLink]="['/edit-store', restaurant.id]"
+                    aria-label="Editar"
+                  >
+                    <ion-icon name="create-outline"></ion-icon>
+                  </ion-item-option>
+                </ion-item-options>
+              }
+            </ion-item-sliding>
+          } @empty {
+            <p class="empty">
+              Nenhum restaurante cadastrado ainda. Toque no <strong>+</strong> para adicionar o
+              primeiro.
+            </p>
+          }
+        } @else {
+          @for (i of placeholders; track i) {
+            <ion-item aria-hidden="true">
               <ion-label>
-                {{ restaurant.title }}
-                <p>{{ restaurant.subTitle }}</p>
-                <p>{{ restaurant.address }}</p>
-                <div class="tipo">
-                  <p>{{ restaurant.type }}</p>
-                </div>
+                <ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text>
+                <ion-skeleton-text [animated]="true" style="width: 80%"></ion-skeleton-text>
+                <ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text>
               </ion-label>
-              <p>Média R${{ restaurant.amount }}</p>
             </ion-item>
-            @if (isOwner(restaurant)) {
-              <ion-item-options side="end">
-                <ion-item-option color="danger" (click)="remove(restaurant.id)" aria-label="Apagar">
-                  <ion-icon name="trash-outline"></ion-icon>
-                </ion-item-option>
-                <ion-item-option
-                  color="dark"
-                  [routerLink]="['/edit-store', restaurant.id]"
-                  aria-label="Editar"
-                >
-                  <ion-icon name="create-outline"></ion-icon>
-                </ion-item-option>
-              </ion-item-options>
-            }
-          </ion-item-sliding>
+          }
         }
       </ion-list>
     </div>

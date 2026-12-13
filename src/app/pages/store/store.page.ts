@@ -11,11 +11,13 @@ import {
   IonItemSliding,
   IonLabel,
   IonList,
+  IonSkeletonText,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { addOutline, arrowBackOutline, createOutline, trashOutline } from 'ionicons/icons';
 import { catchError, of } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
+import { ToastService } from '../../core/toast.service';
 import { RestaurantService, type Restaurant } from '../../core/restaurant.service';
 
 @Component({
@@ -31,6 +33,7 @@ import { RestaurantService, type Restaurant } from '../../core/restaurant.servic
     IonItemOption,
     IonIcon,
     IonFabButton,
+    IonSkeletonText,
   ],
   templateUrl: './store.page.html',
   styleUrls: ['./store.page.scss'],
@@ -39,16 +42,19 @@ import { RestaurantService, type Restaurant } from '../../core/restaurant.servic
 export class StorePage {
   private readonly restaurants = inject(RestaurantService);
   private readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
 
   readonly list = toSignal(
     this.restaurants.list().pipe(
       catchError(() => {
-        alert('Não foi possível carregar a lista de restaurantes.');
+        this.toast.error('Não foi possível carregar a lista de restaurantes.');
         return of([] as Restaurant[]);
       }),
     ),
-    { initialValue: [] as Restaurant[] },
   );
+
+  /** Linhas de "esqueleto" exibidas enquanto a lista carrega. */
+  readonly placeholders = [1, 2, 3];
 
   private readonly uid = computed(() => this.auth.user()?.uid ?? null);
 
@@ -66,7 +72,7 @@ export class StorePage {
     try {
       await this.restaurants.remove(id);
     } catch {
-      alert('Você não tem permissão para apagar este restaurante.');
+      this.toast.error('Você não tem permissão para apagar este restaurante.');
     }
   }
 }

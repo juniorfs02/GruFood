@@ -1,3 +1,17 @@
-// Tema do Ionic. O modo escuro segue a preferência do sistema
-// (palettes/dark.system.css, incluído no angular.json).
+// Tema do GruFood.
+// O modo escuro segue a preferência do sistema (palettes/dark.system.css, no angular.json);
+// este arquivo vem depois dele, então a cor da marca vale nos dois modos.
 // https://ionicframework.com/docs/theming/basics
+
+:root {
+  // Vermelho da marca. Escolhido para o texto branco ter contraste 5:1 (WCAG AA).
+  --ion-color-primary: #e00012;
+  --ion-color-primary-rgb: 224, 0, 18;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #c50010;
+  --ion-color-primary-tint: #e31a2a;
+
+  --grufood-font-display: 'Bricolage Grotesque Variable', 'DM Sans Variable', system-ui, sans-serif;
+  --ion-font-family: 'DM Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

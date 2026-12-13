@@ -16,22 +16,22 @@ export class HomePage {
   private readonly router = inject(Router);
 
   readonly banners = [
-    { src: 'assets/img/grufoodpro.png', alt: 'GruFood: procure restaurantes' },
-    { src: 'assets/img/grufoodres.png', alt: 'GruFood: restaurantes de Guarulhos' },
-    { src: 'assets/img/grufoodrbg.png', alt: 'GruFood' },
+    { src: 'assets/img/grufoodpro.webp', alt: 'GruFood: procure restaurantes' },
+    { src: 'assets/img/grufoodres.webp', alt: 'GruFood: restaurantes de Guarulhos' },
+    { src: 'assets/img/grufoodrbg.webp', alt: 'GruFood' },
   ];
 
   readonly recommended = [
-    { src: 'assets/img/bk.png', alt: 'Burger King' },
-    { src: 'assets/img/kfc.png', alt: 'KFC' },
-    { src: 'assets/img/mcd.png', alt: "McDonald's" },
-    { src: 'assets/img/giraffas.png', alt: 'Giraffas' },
+    { src: 'assets/img/bk.webp', alt: 'Burger King' },
+    { src: 'assets/img/kfc.webp', alt: 'KFC' },
+    { src: 'assets/img/mcd.webp', alt: "McDonald's" },
+    { src: 'assets/img/giraffas.webp', alt: 'Giraffas' },
   ];
 
   readonly newcomers = [
-    { src: 'assets/img/cb.png', alt: 'Coco Bambu' },
-    { src: 'assets/img/charada.png', alt: 'Charada Burguer' },
-    { src: 'assets/img/rafa.png', alt: 'Rafa Burger' },
+    { src: 'assets/img/cb.webp', alt: 'Coco Bambu' },
+    { src: 'assets/img/charada.webp', alt: 'Charada Burguer' },
+    { src: 'assets/img/rafa.webp', alt: 'Rafa Burger' },
   ];
 
   async logout(): Promise<void> {
