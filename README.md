@@ -2,6 +2,8 @@
 
 **O cardápio de Guarulhos: onde comer, do centro aos Pimentas.**
 
+🔗 **Acesse:** [appnovo-8e919.web.app](https://appnovo-8e919.web.app/)
+
 O GruFood é um app web/mobile para descobrir restaurantes e lanchonetes de Guarulhos/SP e indicar os seus lugares favoritos para outras pessoas.
 
 > 🎓 **Origem do projeto:** o GruFood nasceu em 2022 como projeto da faculdade de Análise e Desenvolvimento de Sistemas (IFSP Guarulhos), feito com Ionic 5, Angular 12 e Firebase. Em 2026 ele foi **repaginado**: atualizei a stack, redesenhei a interface, adicionei dados reais da cidade e corrigi as falhas de segurança da versão original.
