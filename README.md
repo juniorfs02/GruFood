@@ -4,6 +4,13 @@
 
 🔗 **Acesse:** [appnovo-8e919.web.app](https://appnovo-8e919.web.app/)
 
+<p>
+  <img width="200" alt="Login" src="https://github.com/user-attachments/assets/ad355416-1ac9-4591-bb98-f0c62de5fc11" />
+  <img width="200" alt="Explorar" src="https://github.com/user-attachments/assets/13fbff91-381a-4b41-964c-27945b99df96" />
+  <img width="200" alt="Comunidade" src="https://github.com/user-attachments/assets/3e2d836e-3ea7-44f1-8b05-305eb666c784" />
+  <img width="200" alt="Sobre" src="https://github.com/user-attachments/assets/94e1905f-8c59-4ebd-8610-ed6b69180090" />
+</p>
+
 O GruFood é um app web/mobile para descobrir restaurantes e lanchonetes de Guarulhos/SP e indicar os seus lugares favoritos para outras pessoas.
 
 > 🎓 **Origem do projeto:** o GruFood nasceu em 2022 como projeto da faculdade de Análise e Desenvolvimento de Sistemas (IFSP Guarulhos), feito com Ionic 5, Angular 12 e Firebase. Em 2026 ele foi **repaginado**: atualizei a stack, redesenhei a interface, adicionei dados reais da cidade e corrigi as falhas de segurança da versão original.
