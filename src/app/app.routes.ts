@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth.guard';
+import { authGuard, demoGuard, guestGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   {
@@ -12,6 +12,8 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: () => import('./pages/signup/signup.page').then((m) => m.SignupPage),
   },
+  // Entrada sem cadastro; o guard sempre redireciona para o app.
+  { path: 'demo', canActivate: [demoGuard], children: [] },
   {
     path: 'app',
     canActivate: [authGuard],

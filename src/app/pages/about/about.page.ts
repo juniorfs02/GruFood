@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { IonButton, IonContent, IonIcon } from '@ionic/angular';
+import { IonButton, IonContent, IonIcon, NavController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { logOutOutline } from 'ionicons/icons';
 import { AuthService } from '../../core/auth.service';
+import { DemoService } from '../../core/demo.service';
 
 @Component({
   selector: 'app-about',
@@ -14,7 +14,9 @@ import { AuthService } from '../../core/auth.service';
 })
 export class AboutPage {
   private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
+  private readonly nav = inject(NavController);
+
+  readonly demo = inject(DemoService).active;
 
   readonly email = computed(() => this.auth.user()?.email ?? '');
 
@@ -23,7 +25,11 @@ export class AboutPage {
   }
 
   async logout(): Promise<void> {
-    await this.auth.logout();
-    await this.router.navigateByUrl('/');
+    // Na demonstração não há sessão: voltar para o login já encerra o modo (guestGuard).
+    if (!this.demo()) {
+      await this.auth.logout();
+    }
+    // navigateRoot descarta as telas abertas, com os dados de quem saiu.
+    await this.nav.navigateRoot('/');
   }
 }

@@ -42,7 +42,7 @@ export class CommunityPage {
   });
 
   readonly skeletons = [1, 2, 3];
-  private readonly uid = computed(() => this.auth.user()?.uid ?? null);
+  private readonly uid = this.auth.uid;
 
   constructor() {
     addIcons({ add, createOutline, trashOutline, locationOutline });

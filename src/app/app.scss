@@ -1,0 +1,38 @@
+.outlet {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.demo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: calc(6px + env(safe-area-inset-top)) 20px 6px;
+  background: var(--gf-ink);
+  color: var(--gf-paper);
+  font-size: 0.88rem;
+  line-height: 1.35;
+
+  p {
+    margin: 0;
+  }
+
+  button {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline-color: currentColor;
+    }
+  }
+}

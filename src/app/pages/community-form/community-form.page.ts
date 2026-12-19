@@ -139,12 +139,12 @@ export class CommunityFormPage implements OnInit {
         await this.restaurants.update(id, data);
         this.toast.success('Indicação atualizada.');
       } else {
-        const user = await this.auth.currentUser();
-        if (!user) {
+        const uid = this.auth.uid();
+        if (!uid) {
           await this.router.navigateByUrl('/');
           return;
         }
-        await this.restaurants.add(data, user.uid);
+        await this.restaurants.add(data, uid);
         this.toast.success('Obrigado pela indicação!');
       }
       await this.router.navigateByUrl('/app/comunidade');

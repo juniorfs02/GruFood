@@ -1,4 +1,5 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, Injector } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import {
   addDoc,
   collection,
@@ -9,6 +10,7 @@ import {
   type DocumentData,
 } from 'firebase/firestore';
 import { Observable } from 'rxjs';
+import { DemoService } from './demo.service';
 import { FIRESTORE } from './firebase';
 
 export const RESTAURANT_TYPES = ['Fast Food', 'Restaurante', 'Pizzaria', 'Outro'] as const;
@@ -44,9 +46,14 @@ function toRestaurant(id: string, data: DocumentData): Restaurant {
 @Injectable({ providedIn: 'root' })
 export class RestaurantService {
   private readonly db = inject(FIRESTORE);
+  private readonly demo = inject(DemoService);
+  private readonly injector = inject(Injector);
 
   /** Lista em tempo real de todos os restaurantes. */
   list(): Observable<Restaurant[]> {
+    if (this.demo.active()) {
+      return toObservable(this.demo.restaurants, { injector: this.injector });
+    }
     return new Observable((subscriber) =>
       onSnapshot(
         collection(this.db, COLLECTION),
@@ -58,6 +65,9 @@ export class RestaurantService {
 
   /** Um restaurante em tempo real; emite `undefined` se ele não existir. */
   get(id: string): Observable<Restaurant | undefined> {
+    if (this.demo.active()) {
+      return toObservable(this.demo.restaurant(id), { injector: this.injector });
+    }
     return new Observable((subscriber) =>
       onSnapshot(
         doc(this.db, COLLECTION, id),
@@ -69,14 +79,23 @@ export class RestaurantService {
   }
 
   async add(data: RestaurantInput, ownerId: string): Promise<void> {
+    if (this.demo.active()) {
+      return this.demo.add(data);
+    }
     await addDoc(collection(this.db, COLLECTION), { ...data, ownerId });
   }
 
-  update(id: string, data: RestaurantInput): Promise<void> {
-    return updateDoc(doc(this.db, COLLECTION, id), { ...data });
+  async update(id: string, data: RestaurantInput): Promise<void> {
+    if (this.demo.active()) {
+      return this.demo.update(id, data);
+    }
+    await updateDoc(doc(this.db, COLLECTION, id), { ...data });
   }
 
-  remove(id: string): Promise<void> {
-    return deleteDoc(doc(this.db, COLLECTION, id));
+  async remove(id: string): Promise<void> {
+    if (this.demo.active()) {
+      return this.demo.remove(id);
+    }
+    await deleteDoc(doc(this.db, COLLECTION, id));
   }
 }

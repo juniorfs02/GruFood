@@ -1,3 +1,11 @@
 <ion-app>
-  <ion-router-outlet></ion-router-outlet>
+  @if (demo()) {
+    <aside class="demo-bar" aria-label="Modo demonstração">
+      <p><strong>Demonstração:</strong> indicações de exemplo, nada fica salvo.</p>
+      <button type="button" (click)="exitDemo()">Sair</button>
+    </aside>
+  }
+  <div class="outlet">
+    <ion-router-outlet></ion-router-outlet>
+  </div>
 </ion-app>

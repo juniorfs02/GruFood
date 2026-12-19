@@ -29,12 +29,16 @@
 
     <section class="account" aria-labelledby="sua-conta">
       <h2 id="sua-conta">Sua conta</h2>
-      <p>
-        Conectado como <strong>{{ email() }}</strong>
-      </p>
+      @if (demo()) {
+        <p>Você está na demonstração, sem conta. Nada do que fizer aqui fica salvo.</p>
+      } @else {
+        <p>
+          Conectado como <strong>{{ email() }}</strong>
+        </p>
+      }
       <ion-button fill="outline" color="dark" (click)="logout()">
         <ion-icon slot="start" name="log-out-outline"></ion-icon>
-        Sair
+        {{ demo() ? 'Sair da demonstração' : 'Sair' }}
       </ion-button>
     </section>
 

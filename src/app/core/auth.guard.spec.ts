@@ -6,10 +6,14 @@ import {
   type ActivatedRouteSnapshot,
   type RouterStateSnapshot,
 } from '@angular/router';
-import { authGuard, guestGuard } from './auth.guard';
+import { authGuard, demoGuard, guestGuard } from './auth.guard';
 import { AuthService } from './auth.service';
+import { DemoService } from './demo.service';
 
-describe('authGuard', () => {
+describe('guards', () => {
+  beforeEach(() => sessionStorage.clear());
+  afterEach(() => sessionStorage.clear());
+
   function runGuard(user: unknown, guard = authGuard) {
     TestBed.configureTestingModule({
       providers: [
@@ -41,5 +45,26 @@ describe('authGuard', () => {
 
   it('deixa visitante ver o login', async () => {
     expect(await runGuard(null, guestGuard)).toBe(true);
+  });
+
+  it('/demo liga a demonstração e libera o app sem conta', async () => {
+    const result = await runGuard(null, demoGuard);
+    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/app');
+    expect(TestBed.inject(DemoService).active()).toBe(true);
+    const allowed = TestBed.runInInjectionContext(() =>
+      authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+    );
+    expect(await allowed).toBe(true);
+  });
+
+  it('/demo não troca a conta de quem já está logado', async () => {
+    await runGuard({ uid: '123' }, demoGuard);
+    expect(TestBed.inject(DemoService).active()).toBe(false);
+  });
+
+  it('voltar para o login encerra a demonstração', async () => {
+    sessionStorage.setItem('grufood-demo', '1');
+    await runGuard(null, guestGuard);
+    expect(TestBed.inject(DemoService).active()).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -8,6 +8,7 @@ import {
   type UserCredential,
 } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
+import { DEMO_UID, DemoService } from './demo.service';
 import { FIREBASE_AUTH, FIRESTORE } from './firebase';
 
 export interface UserProfile {
@@ -20,9 +21,13 @@ export interface UserProfile {
 export class AuthService {
   private readonly auth = inject(FIREBASE_AUTH);
   private readonly db = inject(FIRESTORE);
+  private readonly demo = inject(DemoService);
 
   /** Usuário logado; `undefined` enquanto o Firebase ainda restaura a sessão. */
   readonly user = signal<User | null | undefined>(undefined);
+
+  /** Quem é o dono das indicações: a conta logada ou o visitante da demonstração. */
+  readonly uid = computed(() => (this.demo.active() ? DEMO_UID : (this.user()?.uid ?? null)));
 
   constructor() {
     onAuthStateChanged(this.auth, (user) => this.user.set(user));
